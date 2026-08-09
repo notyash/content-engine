@@ -1,0 +1,24 @@
+{
+  "subjects": [
+    "cat",
+    "spiral slide",
+    "swimming pool"
+  ],
+  "actions": [
+    "cat sliding down a spiral pool slide",
+    "cat falling into the swimming pool"
+  ],
+  "setting": "backyard swimming pool area with a gazebo and water slide",
+  "tone": [
+    "surprising",
+    "funny",
+    "amusing"
+  ],
+  "story_structure": {
+    "setup": true,
+    "build_up": true,
+    "payoff": true
+  },
+  "potential_emotional_peak": "The cat plunges off the end of the water slide and splashes into the swimming pool.",
+  "summary": "A cat curiously slides down a spiral water slide near a backyard pool. It reaches the end and tumbles straight into the water."
+}
