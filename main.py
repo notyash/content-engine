@@ -6,6 +6,7 @@ from pathlib import Path
 from analysis.providers.gemini import GeminiAnalysisProvider
 from scripting.providers.gemini import GeminiScriptProvider
 from voice.providers.comfyui import ComfyUIVoiceProvider
+from captions.providers.whisperx import WhisperXCaptionProvider
 
 
 def main():
@@ -61,7 +62,23 @@ def main():
         script_text=narration_text,
         output_name=audio_output_prefix,
     )
-    print(f"Pipeline complete! Saved final audio to {audio_path}")
+    print(f"Saved audio to {audio_path}")
+
+    # 5. Caption Generation via WhisperX (forced alignment against known narration text)
+    caption_provider = WhisperXCaptionProvider()
+    print(f"Generating captions for {clip_name} via WhisperX...")
+
+    captions = caption_provider.generate_captions(
+        script_text=narration_text,
+        audio_path=audio_path,
+    )
+
+    captions_path = f"{output_dir}/{clip_name}_captions.json"
+    with open(captions_path, "w", encoding="utf-8") as f:
+        json.dump(captions, f, indent=2)
+    print(f"Saved captions to {captions_path}")
+
+    print(f"Pipeline complete! Final captions saved to {captions_path}")
 
 
 if __name__ == "__main__":

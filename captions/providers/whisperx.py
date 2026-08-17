@@ -1,49 +1,59 @@
 """
-captions/providers/whisperx.py
-
-Implements CaptionProvider using WhisperX's forced alignment (wav2vec2).
-We already know the exact narration text - it's the script we generated
-ourselves - so this skips Whisper's transcription step entirely and only
-runs alignment: given known text + audio, find exactly when each word
-is spoken. Faster than full transcription and can't mishear words,
-since there's nothing to transcribe.
+CaptionProvider implementation using WhisperX for forced alignment.
+Since we already know the exact narration text (from script generation),
+we skip ASR transcription entirely and go straight to alignment —
+faster and avoids ASR hallucination/mistranscription risk.
 """
 
 import whisperx
-
-DEVICE = "cpu"       # avoids WSL/CUDA setup friction; fast enough for short clips
-LANGUAGE = "en"
+import torch
 
 
 class WhisperXCaptionProvider:
-    """Implements the CaptionProvider protocol from core/interfaces.py."""
+    """Generates word-level caption timings by aligning known narration
+    text against its synthesized audio using WhisperX's forced aligner."""
 
-    def __init__(self):
-        # Loaded once in __init__, reused across calls - same reasoning
-        # as KokoroVoiceProvider loading its model once, not per-call.
+    def __init__(self, device: str | None = None, language: str = "en"):
+        # Auto-detect GPU if available, fall back to CPU
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.language = language
+
+        # Load the alignment model once at init (not per-call) — it's
+        # relatively expensive to load and provider instances are
+        # expected to live for the pipeline's duration.
         self.align_model, self.align_metadata = whisperx.load_align_model(
-            language_code=LANGUAGE, device=DEVICE
+            language_code=self.language,
+            device=self.device,
         )
 
-    def generate_captions(self, script_text: str, audio_path: str) -> list[dict]:
+    def generate_captions(self, script_text: str, audio_path: str) -> dict:
         audio = whisperx.load_audio(audio_path)
-        duration_seconds = len(audio) / 16000  # WhisperX loads audio at 16kHz
 
-        # We're not transcribing, so we hand WhisperX one segment covering
-        # the whole clip, containing the text we already know was spoken.
-        segments = [{"text": script_text, "start": 0.0, "end": duration_seconds}]
+        # WhisperX alignment expects a list of coarse "segments" with
+        # text + approximate start/end. We hand it one segment spanning
+        # the whole clip since we're skipping ASR — the CTC aligner
+        # does the real word-level work regardless of how coarse this is.
+        duration = len(audio) / whisperx.audio.SAMPLE_RATE
+        segments = [{"text": script_text, "start": 0.0, "end": duration}]
 
         result = whisperx.align(
-            segments, self.align_model, self.align_metadata, audio, DEVICE
+            segments,
+            self.align_model,
+            self.align_metadata,
+            audio,
+            self.device,
+            return_char_alignments=False,
         )
 
+        # result["segments"] contains word-level timing under each
+        # segment's "words" key — flatten into our schema.
         words = []
         for segment in result["segments"]:
-            for word_info in segment.get("words", []):
+            for w in segment.get("words", []):
                 words.append({
-                    "word": word_info.get("word"),
-                    "start": word_info.get("start"),
-                    "end": word_info.get("end"),
+                    "word": w["word"],
+                    "start": w.get("start"),
+                    "end": w.get("end"),
                 })
 
-        return words
+        return {"words": words}

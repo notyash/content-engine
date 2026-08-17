@@ -1,57 +1,66 @@
 import json
-import sys
 import os
+import sys
 from pathlib import Path
 
-from scripting.providers.gemini import GeminiScriptProvider
+from captions.providers.whisperx import WhisperXCaptionProvider
 
 
 def main():
     if len(sys.argv) != 2:
-        print("Usage: python test_scripting.py <analysis.json>")
+        print("Usage: python test_captions.py <path_to_script.json>")
         sys.exit(1)
 
-    analysis_path = sys.argv[1]
-    clip_name = Path(analysis_path).stem.replace("_analysis", "")
+    script_path = sys.argv[1]
+    clip_name = Path(script_path).stem.removesuffix("_script")
 
-    with open(analysis_path) as f:
-        analysis = json.load(f)
+    # Ensures folder exists: data/output/<name_of_the_video_inputted>/
+    output_dir = f"data/output/{clip_name}"
+    os.makedirs(output_dir, exist_ok=True)
 
-    script_provider = GeminiScriptProvider()
-    print(f"Creating script for {analysis_path}...")
+    # Read narration text directly from the saved .txt file to preserve newlines
+    narration_txt_path = f"{output_dir}/{clip_name}_narration.txt"
+    if not Path(narration_txt_path).exists():
+        print(f"Error: Could not find narration file at {narration_txt_path}")
+        sys.exit(1)
 
-    script = script_provider.generate_script(analysis)
+    with open(narration_txt_path, "r", encoding="utf-8") as f:
+        narration_text = f.read()
 
-    os.makedirs("data/input", exist_ok=True)
+    # ComfyUIVoiceProvider.synthesize() names the file `{output_name}{ext}`,
+    # where ext comes from whatever ComfyUI's save node actually produced
+    # (defaults to .flac, but isn't guaranteed). Since test_voice.py used
+    # f"{output_dir}/{clip_name}" as output_name, the audio file is
+    # <clip_name>.<something> in output_dir — glob for it instead of
+    # hardcoding an extension.
+    candidates = [
+        p for p in Path(output_dir).glob(f"{clip_name}.*")
+        if p.suffix not in (".txt", ".json")
+    ]
 
-    script_path = f"data/input/{clip_name}_script.json"
+    if not candidates:
+        print(f"Error: Could not find an audio file for {clip_name} in {output_dir}")
+        print("Did you run test_voice.py first?")
+        sys.exit(1)
 
-    if Path(script_path).exists():
-        print(f"Note: overwriting existing {script_path}")
+    if len(candidates) > 1:
+        print(f"Warning: multiple candidate audio files found, using the first: {candidates}")
 
-    with open(script_path, "w") as f:
-        json.dump(script, f, indent=2)
-    print(f"Saved script to {script_path}")
+    audio_path = str(candidates[0])
 
-    # json.dump escapes real newlines in narration_tts as literal "\n"
-    # (two characters) inside the .json file - copying text straight out
-    # of that file would paste literal backslash-n into ComfyUI instead
-    # of an actual line break. Writing narration_tts to its own .txt file
-    # here uses the already-decoded Python string, so it contains real
-    # newline characters - safe to copy-paste directly into target_text.
-    narration_txt_path = f"data/input/{clip_name}_narration.txt"
-    with open(narration_txt_path, "w") as f:
-        f.write(script.get("narration_tts", ""))
-    print(f"Saved narration text (ComfyUI-ready) to {narration_txt_path}")
+    caption_provider = WhisperXCaptionProvider()
+    print(f"Generating captions for {clip_name} via WhisperX (audio: {audio_path})...")
 
-    # Same idea for "tone" - it's a short delivery descriptor meant to be
-    # pasted straight into the Voice Clone node's "instruct" box, so give
-    # it its own plain-text file rather than making you copy it out of
-    # the JSON (and strip quotes/commas) by hand.
-    instruct_txt_path = f"data/input/{clip_name}_instruct.txt"
-    with open(instruct_txt_path, "w") as f:
-        f.write(script.get("tone", ""))
-    print(f"Saved instruct text (ComfyUI-ready) to {instruct_txt_path}")
+    captions = caption_provider.generate_captions(
+        script_text=narration_text,
+        audio_path=audio_path,
+    )
+
+    captions_path = f"{output_dir}/{clip_name}_captions.json"
+    with open(captions_path, "w", encoding="utf-8") as f:
+        json.dump(captions, f, indent=2)
+
+    print(f"Saved captions to {captions_path}")
 
 
 if __name__ == "__main__":

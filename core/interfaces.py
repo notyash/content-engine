@@ -43,12 +43,12 @@ class VoiceProvider(Protocol):
     ) -> str:
         ...
 
-
 class CaptionProvider(Protocol):
     """
     Takes the narration text and the path to its matching audio file,
-    returns a list of word-level timing dicts: [{"word": ..., "start": ..., "end": ...}, ...]
+    returns a dict containing word-level timing data:
+    {"words": [{"word": ..., "start": ..., "end": ...}, ...]}
     """
 
-    def generate_captions(self, script_text: str, audio_path: str) -> list[dict]:
+    def generate_captions(self, script_text: str, audio_path: str) -> dict:
         ...

@@ -1,10 +1,10 @@
 {
-  "angle": "Playful suspense focusing on the cat's unexpected journey down the water slide into the pool.",
+  "angle": "Playful suspense focusing on the cat's unexpected journey down the spiral water slide straight into the pool.",
   "hook": "Is this cat seriously going down a water slide?!",
-  "narration_raw": "Is this cat seriously going down a water slide?! Right at the top of the spiral plastic slide... and suddenly sliding down... straight into the swimming pool!",
-  "narration_tts": "Is this cat seriously going down a water slide?!...\nRight at the top of the spiral plastic slide...\nand SUDDENLY sliding down...\nstraight into the swimming pool!",
-  "tone": "Deliver with playful disbelief, upbeat energy, and quick pacing.",
-  "sfx_notes": "Sliding friction sound followed by a sharp water splash.",
-  "estimated_duration_seconds": 8.2,
+  "narration_raw": "Is this cat seriously going down a water slide?! Watch it start at the top of the spiral... glide all the way down... and splash straight into the swimming pool!",
+  "narration_tts": "Is this cat seriously going down a water slide?!\\nWatch it start at the very TOP of the spiral...\\nglide all the way down...\\nand SPLASH straight into the swimming pool!",
+  "tone": "Deliver with playful amusement, high energy, and comedic surprise.",
+  "sfx_notes": "Slide friction sound building up, followed by a big water splash.",
+  "estimated_duration_seconds": 8.0,
   "speed": 1.05
 }

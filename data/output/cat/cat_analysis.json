@@ -8,22 +8,23 @@
     "sliding",
     "falling into water"
   ],
-  "setting": "An outdoor backyard swimming pool area featuring a spiral plastic slide and a gazebo in the background.",
+  "setting": "Outdoor backyard swimming pool area with a spiral water slide and gazebo.",
   "tone": [
+    "playful",
     "surprising",
-    "playful"
+    "amusing"
   ],
   "timeline": [
-    "Beat 1: A cat is positioned at the top of a spiral plastic slide near a swimming pool.",
-    "Beat 2: The cat begins sliding down the spiral water slide.",
-    "Beat 3: The cat exits the bottom of the slide and splashes directly into the swimming pool water."
+    "Beat 1: A cat starts at the top of a spiral water slide by a pool.",
+    "Beat 2: The cat slides down the spiral slide.",
+    "Beat 3: The cat exits the bottom of the slide and falls directly into the swimming pool."
   ],
   "story_structure": {
     "setup": true,
     "build_up": true,
     "payoff": true
   },
-  "potential_emotional_peak": "The cat exits the slide and plunges directly into the swimming pool.",
-  "summary": "A cat sits atop a spiral slide next to an outdoor swimming pool before sliding down and plunging directly into the water.",
+  "potential_emotional_peak": "The cat sliding down the water slide and splashing into the pool below.",
+  "summary": "A cat goes down a spiral water slide located next to a backyard swimming pool. The cat slides all the way down and splashes straight into the water.",
   "video_duration_seconds": 8.591383
 }
