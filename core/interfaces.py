@@ -43,6 +43,7 @@ class VoiceProvider(Protocol):
     ) -> str:
         ...
 
+
 class CaptionProvider(Protocol):
     """
     Takes the narration text and the path to its matching audio file,
@@ -51,4 +52,20 @@ class CaptionProvider(Protocol):
     """
 
     def generate_captions(self, script_text: str, audio_path: str) -> dict:
+        ...
+
+
+class SFXProvider(Protocol):
+    """
+    Takes the path to a video file (currently the raw source video;
+    once multi-clip editing exists, this will be the reorganized/edited
+    output instead), returns a dict describing detected SFX trigger
+    moments:
+    {"sfx_moments": [
+        {"timestamp": ..., "description": ..., "suggested_sfx": ...},
+        ...
+    ]}
+    """
+
+    def detect_sfx_moments(self, video_path: str) -> dict:
         ...

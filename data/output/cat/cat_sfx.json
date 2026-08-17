@@ -1,0 +1,16 @@
+{
+  "sfx_moments": [
+    {
+      "timestamp": 0.0,
+      "description": "cat enters the frame falling down the slide",
+      "suggested_sfx": "comedic slide whistle down",
+      "matched_file": "sfx/assets/whoosh/mixkit-arrow-whoosh-1491.wav"
+    },
+    {
+      "timestamp": 0.7,
+      "description": "cat plunges straight into the pool water",
+      "suggested_sfx": "heavy cartoon splash and plop",
+      "matched_file": "sfx/assets/whoosh/mixkit-arrow-whoosh-1491.wav"
+    }
+  ]
+}

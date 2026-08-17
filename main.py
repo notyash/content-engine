@@ -7,6 +7,8 @@ from analysis.providers.gemini import GeminiAnalysisProvider
 from scripting.providers.gemini import GeminiScriptProvider
 from voice.providers.comfyui import ComfyUIVoiceProvider
 from captions.providers.whisperx import WhisperXCaptionProvider
+from sfx.providers.gemini import GeminiSFXProvider
+from sfx.library import match_sfx_file
 
 
 def main():
@@ -78,7 +80,22 @@ def main():
         json.dump(captions, f, indent=2)
     print(f"Saved captions to {captions_path}")
 
-    print(f"Pipeline complete! Final captions saved to {captions_path}")
+    # 6. SFX Detection via Gemini (visual events on the source video,
+    # not caption/word timings - see sfx/providers/gemini.py)
+    sfx_provider = GeminiSFXProvider()
+    print(f"Detecting SFX moments for {video_path} via Gemini...")
+
+    sfx_data = sfx_provider.detect_sfx_moments(video_path)
+
+    for moment in sfx_data.get("sfx_moments", []):
+        moment["matched_file"] = match_sfx_file(moment["suggested_sfx"])
+
+    sfx_path = f"{output_dir}/{clip_name}_sfx.json"
+    with open(sfx_path, "w", encoding="utf-8") as f:
+        json.dump(sfx_data, f, indent=2)
+    print(f"Saved SFX data to {sfx_path}")
+
+    print(f"Pipeline complete! Final SFX data saved to {sfx_path}")
 
 
 if __name__ == "__main__":

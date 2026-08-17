@@ -2,35 +2,32 @@
   "subjects": [
     "man",
     "sea otter",
-    "water pool",
     "bucket"
   ],
   "actions": [
-    "crouching",
-    "feeding",
-    "wiping",
-    "clapping",
-    "jumping into water"
+    "man holding tissue",
+    "sea otter standing upright",
+    "sea otter interacting with man",
+    "sea otter diving into water"
   ],
-  "setting": "An indoor aquatic facility or zoo enclosure with a concrete pool edge and water pool.",
+  "setting": "An indoor aquatic facility or zoo enclosure with a pool and concrete ledge.",
   "tone": [
     "playful",
-    "cheerful",
-    "heartwarming",
-    "entertaining"
+    "calm",
+    "charming"
   ],
   "timeline": [
-    "Beat 1: A man crouches by a pool while a sea otter stands on its hind legs clapping its paws.",
-    "Beat 2: The man wipes the otter's face with a cloth.",
-    "Beat 3: The man feeds the otter small food items from his hands.",
-    "Beat 4: The otter finishes eating and dives headfirst into the water pool."
+    "Beat 1: A man in a red jacket crouches by a pool while a sea otter stands upright on its hind legs.",
+    "Beat 2: The sea otter rubs its face with its paws while facing the man.",
+    "Beat 3: The man interacts with the sea otter using tissues, feeding or wiping its face.",
+    "Beat 4: The sea otter suddenly dives headfirst into the water, and the man tosses tissues in after it."
   ],
   "story_structure": {
     "setup": true,
     "build_up": true,
     "payoff": true
   },
-  "potential_emotional_peak": "The sea otter dives headfirst into the pool after being fed by the man.",
-  "summary": "A man interacts with a standing sea otter by a pool, wiping its face and feeding it before the otter dives into the water.",
+  "potential_emotional_peak": "The sea otter dives headfirst into the pool after interacting with the man.",
+  "summary": "A man in a red jacket crouches by a pool interacting with a standing sea otter. After a brief interaction involving tissues, the sea otter dives playfully into the water.",
   "video_duration_seconds": 20.872993
 }

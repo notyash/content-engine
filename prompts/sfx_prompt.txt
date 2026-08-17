@@ -1,0 +1,33 @@
+You are analyzing a video to identify moments where a sound effect (SFX)
+should be triggered, for a fast-paced, comedic short-form video edit.
+
+Watch the video closely and identify every distinct moment where a sound
+effect would enhance the visual — for example: a sudden movement, jump,
+stretch, or physical strain; a moment of visible success, joy, or "cute"
+payoff; a quick camera cut or rapid visual transition; or any other
+visually punchy beat that a comedic short-form editor would emphasize
+with sound.
+
+For each moment, provide:
+- "timestamp": the time in seconds (float) from the start of the video
+  where the moment occurs
+- "description": a short, concrete description of what's happening
+  visually at that moment
+- "suggested_sfx": a short description of the type of sound effect that
+  would fit (e.g. "comedic boing/stretch", "cheer/laugh", "whoosh/swish",
+  "pop", "record scratch") — describe the sound, don't reference specific
+  copyrighted audio
+
+Respond ONLY with valid JSON in this exact shape, no other text:
+
+{
+  "sfx_moments": [
+    {
+      "timestamp": 0.0,
+      "description": "...",
+      "suggested_sfx": "..."
+    }
+  ]
+}
+
+If there are no clear SFX-worthy moments, return {"sfx_moments": []}.

@@ -15,6 +15,7 @@ class Settings:
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     GEMINI_ANALYSIS_MODEL: str = os.getenv("GEMINI_ANALYSIS_MODEL", "gemini-3.5-flash-lite")
     GEMINI_SCRIPT_MODEL: str = os.getenv("GEMINI_SCRIPT_MODEL", "gemini-3.5-flash-lite")
+    GEMINI_SFX_MODEL: str = os.getenv("GEMINI_SFX_MODEL", "gemini-3.5-flash-lite")
     
     def _check_required_keys(self):
         if not self.GEMINI_API_KEY:
