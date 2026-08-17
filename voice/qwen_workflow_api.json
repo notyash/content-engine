@@ -1,0 +1,51 @@
+{
+  "7": {
+    "inputs": {
+      "target_text": "Have you EVER seen a sea otter perform like this?!\nStanding tall on its hind legs right next to the pool... it claps its paws together!\nThe man holds out food...  and it eats while standing completely upright!\nBut wait for the best part...  watch it dive headfirst into the water!",
+      "model_choice": "1.7B",
+      "device": "auto",
+      "precision": "fp32",
+      "language": "English",
+      "ref_text": "Have you EVER seen an otter behave like this?!\n\nStanding tall on its hind legs right in front of its caretaker... getting a gentle face wipe with a towel!\n\nThen comes the BEST part! It happily munches away while standing completely upright... before SUDDENLY launching backward right into the pool... and swimming away!",
+      "seed": 832473619676383,
+      "max_new_tokens": 2048,
+      "top_p": 0.9,
+      "top_k": 50,
+      "temperature": 1.2,
+      "repetition_penalty": 1.1,
+      "x_vector_only": false,
+      "attention": "auto",
+      "unload_model_after_generate": false,
+      "custom_model_path": "",
+      "ref_audio": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "FB_Qwen3TTSVoiceClone",
+    "_meta": {
+      "title": "🎭 Qwen3-TTS VoiceClone"
+    }
+  },
+  "8": {
+    "inputs": {
+      "audio": "ElevenLabs_2026-08-11T03_59_54_Jessa - Easygoing and Effortless_pvc_sp96_s41_sb100_v3 (1).mp3"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "Load Audio"
+    }
+  },
+  "9": {
+    "inputs": {
+      "audio": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "PreviewAudio",
+    "_meta": {
+      "title": "Preview Audio"
+    }
+  }
+}

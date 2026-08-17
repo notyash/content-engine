@@ -18,8 +18,8 @@ def main():
     print(f"Analyzing {video_path}...")
     analysis = analysis_provider.analyze(video_path)
 
-    os.makedirs("data/test_clips", exist_ok=True)
-    analysis_path = f"data/test_clips/{clip_name}.json"
+    os.makedirs("data/input", exist_ok=True)
+    analysis_path = f"data/input/{clip_name}_analysis.json"
 
     if Path(analysis_path).exists():
         print(f"Note: overwriting existing {analysis_path}")

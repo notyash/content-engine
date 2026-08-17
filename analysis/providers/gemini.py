@@ -1,10 +1,13 @@
 """
+analysis/providers/gemini.py
+
 Implements AnalysisProvider using Gemini's video understanding.
 Uploads a video file, waits for Google to finish processing it,
 then asks Gemini to describe it as structured JSON.
 """
 
 import json
+import subprocess
 import time
 
 from google import genai
@@ -12,25 +15,24 @@ from google.genai import types
 
 from core.config import settings
 
-ANALYSIS_PROMPT = """
-Analyze this video and describe it as JSON with exactly these fields:
+with open("/projects/content-engine/prompts/analysis_prompt.txt", "r", encoding="utf-8") as f:
+    ANALYSIS_PROMPT = f.read()
 
-{
-  "subjects": ["list", "of", "main", "subjects/objects"],
-  "actions": ["list", "of", "actions", "happening"],
-  "setting": "short description of location/environment",
-  "tone": ["list", "of", "descriptive", "tone", "words"],
-  "story_structure": {
-    "setup": true or false,
-    "build_up": true or false,
-    "payoff": true or false
-  },
-  "potential_emotional_peak": "the single most striking moment, described in one sentence",
-  "summary": "2-3 sentence summary of the whole clip"
-}
 
-Return ONLY the JSON object, no other text.
-"""
+def _get_video_duration_seconds(video_path: str) -> float:
+    """Get the exact video duration via ffprobe - deterministic, not an
+    LLM guess. This is what the script prompt will use to constrain
+    narration length, instead of Gemini's own (unreliable) estimate."""
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "json", video_path,
+        ],
+        capture_output=True, text=True, check=True,
+    )
+    data = json.loads(result.stdout)
+    return float(data["format"]["duration"])
 
 
 class GeminiAnalysisProvider:
@@ -60,5 +62,11 @@ class GeminiAnalysisProvider:
             ),
         )
 
-        # response.text is a JSON string - parse it into a real dict
-        return json.loads(response.text)
+        analysis = json.loads(response.text)
+
+        # Deterministic ground truth, not something Gemini gets to guess.
+        # This is what scripting/providers/gemini.py uses to constrain
+        # narration length against the actual clip.
+        analysis["video_duration_seconds"] = _get_video_duration_seconds(video_path)
+
+        return analysis

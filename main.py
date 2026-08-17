@@ -1,11 +1,11 @@
 import json
-import sys
 import os
+import sys
 from pathlib import Path
 
 from analysis.providers.gemini import GeminiAnalysisProvider
 from scripting.providers.gemini import GeminiScriptProvider
-from voice.providers.kokoro import KokoroVoiceProvider
+from voice.providers.comfyui import ComfyUIVoiceProvider
 
 
 def main():
@@ -16,31 +16,52 @@ def main():
     video_path = sys.argv[1]
     clip_name = Path(video_path).stem
 
-    os.makedirs("data/test_clips", exist_ok=True)
+    # Create dedicated output directory: data/output/<clip_name>/
+    output_dir = f"data/output/{clip_name}"
+    os.makedirs(output_dir, exist_ok=True)
 
+    # 1. Video Analysis
     analysis_provider = GeminiAnalysisProvider()
     print(f"Analyzing {video_path}...")
     analysis = analysis_provider.analyze(video_path)
 
-    analysis_path = f"data/test_clips/{clip_name}.json"
-    with open(analysis_path, "w") as f:
+    analysis_path = f"{output_dir}/{clip_name}_analysis.json"
+    with open(analysis_path, "w", encoding="utf-8") as f:
         json.dump(analysis, f, indent=2)
     print(f"Saved analysis to {analysis_path}")
 
+    # 2. Script Generation
     script_provider = GeminiScriptProvider()
     script = script_provider.generate_script(analysis)
 
-    script_path = f"data/test_clips/{clip_name}_script.json"
-    with open(script_path, "w") as f:
+    script_path = f"{output_dir}/{clip_name}_script.json"
+    with open(script_path, "w", encoding="utf-8") as f:
         json.dump(script, f, indent=2)
     print(f"Saved script to {script_path}")
 
-    voice_provider = KokoroVoiceProvider()
-    audio_path = voice_provider.synthesize(script["narration"], output_name=clip_name)
-    print(f"Saved audio to {audio_path}")
+    # 3. Export ComfyUI-ready Text Artifacts
+    narration_txt_path = f"{output_dir}/{clip_name}_narration.txt"
+    with open(narration_txt_path, "w", encoding="utf-8") as f:
+        f.write(script.get("narration_tts", ""))
+    print(f"Saved narration text to {narration_txt_path}")
 
-    print("\n--- Script result ---")
-    print(json.dumps(script, indent=2))
+    instruct_txt_path = f"{output_dir}/{clip_name}_instruct.txt"
+    with open(instruct_txt_path, "w", encoding="utf-8") as f:
+        f.write(script.get("tone", ""))
+    print(f"Saved instruct text to {instruct_txt_path}")
+
+    # 4. Voice Synthesis via ComfyUI (Read straight from the .txt file to preserve newlines)
+    with open(narration_txt_path, "r", encoding="utf-8") as f:
+        narration_text = f.read()
+
+    voice_provider = ComfyUIVoiceProvider()
+    audio_output_prefix = f"{output_dir}/{clip_name}"
+
+    audio_path = voice_provider.synthesize(
+        script_text=narration_text,
+        output_name=audio_output_prefix,
+    )
+    print(f"Pipeline complete! Saved final audio to {audio_path}")
 
 
 if __name__ == "__main__":

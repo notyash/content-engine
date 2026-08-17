@@ -34,10 +34,21 @@ class ScriptProvider(Protocol):
 
 
 class VoiceProvider(Protocol):
+    """Defines the contract for TTS voice providers."""
+
+    def synthesize(
+        self,
+        script_text: str,
+        output_name: str = "narration",
+    ) -> str:
+        ...
+
+
+class CaptionProvider(Protocol):
     """
-    Takes a narration script string, returns the local file path to the
-    generated audio file (e.g. an mp3).
+    Takes the narration text and the path to its matching audio file,
+    returns a list of word-level timing dicts: [{"word": ..., "start": ..., "end": ...}, ...]
     """
 
-    def synthesize(self, script_text: str, output_name: str = "narration") -> str:
+    def generate_captions(self, script_text: str, audio_path: str) -> list[dict]:
         ...
